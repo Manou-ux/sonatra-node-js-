@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription Admin - SONATRA+</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Formes décoratives d'arrière-plan */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+
+        .shape-1 {
+            width: 250px;
+            height: 250px;
+            top: -80px;
+            left: -80px;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 50px;
+            right: 100px;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 150px;
+            left: 100px;
+        }
+
+        /* Conteneur principal */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            z-index: 10;
+        }
+
+        /* Carte du formulaire */
+        .form-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* En-tête */
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ffeaa7;
+        }
+
+        .form-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffeaa7;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Groupe de champs */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ffeaa7;
+            font-size: 1.1rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffeaa7;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 3px rgba(255, 234, 167, 0.3);
+        }
+
+        /* Bouton de soumission */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #c9002c, #a40031);    
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #a40000, #8f0000e7);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Lien de connexion */
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.95rem;
+        }
+
+        .login-link a {
+            color: #ffeaa7;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Animation fade-in */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Style du pop-up de succès */
+        .success-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-popup-content {
+            background: linear-gradient(to bottom, #007bff, #0056b3);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            animation: popIn 0.4s ease-out;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .success-popup-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .success-popup h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .success-popup p {
+            margin-bottom: 20px;
+            color: white;
+            line-height: 1.5;
+        }
+
+        .success-popup-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #007bff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            margin: 0 5px;
+        }
+
+        .success-popup-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 30px 25px;
+            }
+
+            .form-title {
+                font-size: 1.8rem;
+            }
+
+            .form-icon {
+                font-size: 2.5rem;
+            }
+
+            .success-popup-content {
+                padding: 20px;
+            }
+
+            .success-popup h3 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Formes décoratives d'arrière-plan -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <!-- Pop-up de succès -->
+    <div id="successPopup" class="success-popup">
+        <div class="success-popup-content">
+            <div class="success-popup-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Administrateur créé avec succès !</h3>
+            <p>Le compte administrateur a été créé avec succès. Vous pouvez maintenant vous connecter.</p>
+            <div>
+                <button class="success-popup-btn" onclick="redirectToLogin()">Se connecter</button>
+                <button class="success-popup-btn" onclick="closeSuccessPopup()" style="background: rgba(255, 255, 255, 0.2); color: white;">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <div class="form-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h2 class="form-title">Inscription Admin</h2>
+                <p class="form-subtitle">Accédez au panneau d'administration SONATRA+</p>
+            </div>
+
+            <form action="/registerAdmin" method="POST">
+                <div class="form-group">
+                    <label for="nom">Nom</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="nom" name="nom" placeholder="Votre nom" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prenom">Prénom</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user-circle input-icon"></i>
+                        <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="email" name="email" placeholder="Votre adresse email" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="motDePasse">Mot de Passe</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="motDePasse" name="motDePasse" placeholder="Créez un mot de passe sécurisé" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-user-shield"></i> S'inscrire
+                </button>
+            </form>
+
+            <div class="login-link">
+                Déjà administrateur ? <a href="/loginAdmin">Connectez-vous ici</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Vérifier si l'URL contient un paramètre de succès
+        function checkForSuccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('success')) {
+                showSuccessPopup();
+                
+                // Nettoyer l'URL pour éviter d'afficher le pop-up à chaque rechargement
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }
+
+        // Afficher le pop-up de succès
+        function showSuccessPopup() {
+            const successPopup = document.getElementById('successPopup');
+            successPopup.style.display = 'flex';
+        }
+
+        // Fermer le pop-up de succès
+        function closeSuccessPopup() {
+            const successPopup = document.getElementById('successPopup');
+            successPopup.style.display = 'none';
+        }
+
+        // Rediriger vers la page de connexion
+        function redirectToLogin() {
+            window.location.href = '/loginAdmin';
+        }
+
+        // Vérifier les succès au chargement de la page
+        window.onload = checkForSuccess;
+    </script>
+</body>
+</html>

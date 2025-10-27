@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter un Trajet - SONATRA+</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/ajout.css">
+</head>
+<body>
+  <!-- Formes décoratives d'arrière-plan -->
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <!-- Header cohérent avec le dashboard -->
+  <header class="dashboard-header">
+    <div class="admin-info">
+      <div class="admin-avatar">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div>
+        <h2>Administrateur</h2>
+        <div class="admin-status">
+          <span class="status-indicator"></span>
+          <span>Connecté</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Vous pouvez ajouter des actions supplémentaires ici -->
+    </div>
+  </header>
+
+  <!-- Navigation de retour -->
+  <div class="back-nav">
+    <a href="/adminDashboard" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      Retour au tableau de bord Admin
+    </a>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="form-wrapper">
+    <div class="page-title">
+      <h1>Ajouter un Trajet</h1>
+      <p class="page-subtitle">Gestion des trajets de transport</p>
+    </div>
+
+    <div class="form-container">
+      <form action="/addTrajet" method="POST">
+        <div class="form-group">
+          <label for="villeDepart">
+            <i class="fas fa-map-marker-alt"></i>
+            Ville de départ :
+          </label>
+          <input type="text" id="villeDepart" name="villeDepart" placeholder="Entrez la ville de départ" required>
+        </div>
+
+        <div class="form-group">
+          <label for="villeArrivee">
+            <i class="fas fa-map-marker-alt"></i>
+            Ville d'arrivée :
+          </label>
+          <input type="text" id="villeArrivee" name="villeArrivee" placeholder="Entrez la ville d'arrivée" required>
+        </div>
+
+        <div class="form-group">
+          <label for="distanceTrajet">
+            <i class="fas fa-road"></i>
+            Distance du trajet (km) :
+          </label>
+          <input type="number" id="distanceTrajet" name="distanceTrajet" step="0.01" placeholder="Distance en kilomètres" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dateDepart">
+            <i class="fas fa-calendar-alt"></i>
+            Date de départ :
+          </label>
+          <input type="date" id="dateDepart" name="dateDepart" required>
+        </div>
+
+        <div class="form-group">
+          <label for="heureDepart">
+            <i class="fas fa-clock"></i>
+            Heure de départ :
+          </label>
+          <input type="time" id="heureDepart" name="heureDepart" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dureeEstimee">
+            <i class="fas fa-hourglass-half"></i>
+            Durée estimée :
+          </label>
+          <input type="time" id="dureeEstimee" name="dureeEstimee" placeholder="HH:MM">
+        </div>
+
+        <div class="form-group">
+          <label for="prixPlace">
+            <i class="fas fa-tag"></i>
+            Prix par place :
+          </label>
+          <input type="number" id="prixPlace" name="prixPlace" step="0.01" placeholder="Prix en Ariary" required>
+        </div>
+
+        <div class="form-group">
+          <label for="idVehicule">
+            <i class="fas fa-bus"></i>
+            ID du véhicule :
+          </label>
+          <input type="number" id="idVehicule" name="idVehicule" placeholder="Identifiant du véhicule" required>
+        </div>
+
+        <div class="form-group">
+          <label for="idChauffeur">
+            <i class="fas fa-user"></i>
+            ID du chauffeur :
+          </label>
+          <input type="number" id="idChauffeur" name="idChauffeur" placeholder="Identifiant du chauffeur" required>
+        </div>   
+
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-route"></i>
+          Ajouter le trajet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pop-up de succès -->
+  <div id="successPopup" class="success-popup">
+    <div class="success-popup-content">
+      <div class="success-popup-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>Trajet ajouté avec succès !</h3>
+      <p>Le trajet a été ajouté à la base de données avec succès.</p>
+      <div>
+        <button class="success-popup-btn" onclick="closeSuccessPopup()">Fermer</button>
+      </div>
+    </div>
+  </div>  
+
+</body>
+
+ <script>
+    // Vérifier si l'URL contient un paramètre de succès
+    function checkForSuccess() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('success')) {
+        showSuccessPopup();
+        
+        // Nettoyer l'URL pour éviter d'afficher le pop-up à chaque rechargement
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
+    // Afficher le pop-up de succès
+    function showSuccessPopup() {
+      const successPopup = document.getElementById('successPopup');
+      successPopup.style.display = 'flex';
+    }
+
+    // Fermer le pop-up de succès
+    function closeSuccessPopup() {
+      const successPopup = document.getElementById('successPopup');
+      successPopup.style.display = 'none';
+    }
+
+    // Vérifier les succès au chargement de la page
+    window.onload = checkForSuccess;
+  </script>
+
+</html>

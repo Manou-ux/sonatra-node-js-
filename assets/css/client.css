@@ -1,0 +1,107 @@
+/* Global Reset & Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(145deg, #3b82f6, #1e40af);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+/* Titre principal */
+h1 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* Bienvenue message */
+p {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    animation: fadeIn 1.5s ease-in-out;
+}
+
+strong#username {
+    color: #22c55e;
+    font-size: 1.3rem;
+}
+
+/* Boutons */
+div button {
+    background-color: #10b981;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    margin: 10px 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+div button:hover {
+    transform: translateY(-5px);
+    background-color: #22c55e;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+div button:active {
+    transform: translateY(2px);
+    background-color: #15803d;
+}
+
+/* Style spécifique pour le bouton de déconnexion */
+div button.logout {
+    background-color: #ef4444; /* Couleur rouge */
+}
+
+div button.logout:hover {
+    background-color: #dc2626; /* Rouge foncé */
+}
+
+div button.logout:active {
+    background-color: #b91c1c; /* Rouge très foncé */
+}
+
+/* Animation fade-in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    p {
+        font-size: 1rem;
+    }
+
+    div button {
+        font-size: 1rem;
+        padding: 10px 20px;
+    }
+}

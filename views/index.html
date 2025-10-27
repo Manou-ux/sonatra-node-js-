@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SONATRA+</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset et base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Conteneur central */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        /* Titre principal */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 5px;
+            animation: fadeIn 2s ease-out;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Slogan */
+        .slogan {
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #ffeaa7;
+            animation: fadeIn 2s ease-out;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.4);
+            letter-spacing: 1px;
+        }
+
+        /* Boutons principaux */
+        .main-buttons {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .main-btn {
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 180px;
+        }
+
+        .main-btn i {
+            font-size: 2rem;
+        }
+
+        .main-btn:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+ /* Modales améliorées */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.2); /* Changé de noir à blanc transparent */
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.25); /* Fond plus clair */
+            backdrop-filter: blur(15px); /* Augmentation du flou */
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); /* Ombre plus légère */
+            position: relative;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.3); /* Bordure plus visible */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Centrage du contenu */
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #6a11cb; /* Changé pour mieux contraster avec le fond clair */
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .close-btn:hover {
+            color: #2575fc;
+            background: rgba(255, 255, 255, 0.5); /* Fond plus clair au survol */
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            width: 100%; /* Prendre toute la largeur */
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #6a11cb; /* Couleur plus foncée pour contraster */
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); /* Ombre blanche */
+        }
+
+        .modal-title {
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #6a11cb; /* Couleur plus foncée pour contraster */
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5); /* Ombre blanche */
+        }
+
+        .modal-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            max-width: 300px;
+            margin: 0 auto;
+            color: #333; /* Texte plus foncé pour contraster */
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%; /* Prendre toute la largeur */
+            max-width: 300px; /* Limiter la largeur maximale */
+        }
+
+        .modal-btn {
+            padding: 18px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            width: 100%; /* Boutons prennent toute la largeur disponible */
+        }
+
+        .modal-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .modal-btn:hover::before {
+            left: 100%;
+        }
+
+        .modal-btn.login {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+        }
+
+        .modal-btn.register {
+            background: linear-gradient(to right, #00c9a7, #00a48a);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-btn.login:hover {
+            background: linear-gradient(to right, #6a11cb, #4c00b0);
+        }
+
+        .modal-btn.register:hover {
+            background: linear-gradient(to right, #00a48a, #008f78);
+        }
+
+        .modal-btn i {
+            font-size: 1.3rem;
+        }
+
+        /* Lien sans soulignement */
+        a {
+            text-decoration: none;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Formes décoratives */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            width: 250px;
+            height: 250px;
+            top: -50px;
+            left: -50px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 50px;
+            right: 100px;
+            animation-delay: 1s;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 150px;
+            left: 100px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-50px) rotate(20deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .slogan {
+                font-size: 1rem;
+            }
+
+            .main-buttons {
+                flex-direction: column;
+                gap: 25px;
+            }
+
+            .main-btn {
+                width: 220px;
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .modal-content {
+                padding: 30px 25px;
+            }
+            
+            .modal-title {
+                font-size: 1.8rem;
+            }
+            
+            .modal-icon {
+                font-size: 2.8rem;
+            }
+        }
+
+        .footer-link {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .footer-link a {
+            color: #ffeaa7;
+            font-weight: bold;
+            font-size: 1rem;
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link a:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Formes décoratives d'arrière-plan -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <div class="container">
+        <h1>Bienvenue sur SONATRA+</h1>
+        <p class="slogan">Voyagez, réservez en confiance avec SONATRA+</p>
+
+        <div class="main-buttons">
+            <button class="main-btn" onclick="openModal('client-modal')">
+                <i class="fas fa-user"></i>
+                Client
+            </button>
+            <button class="main-btn" onclick="openModal('admin-modal')">
+                <i class="fas fa-lock"></i>
+                Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- Modale Client améliorée -->
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('client-modal')">&times;</span>
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 class="modal-title">Espace Client</h2>
+                <p class="modal-subtitle">Accédez à toutes les fonctionnalités clients</p>
+            </div>
+            <div class="modal-buttons">
+                <a href="/loginClient">
+                    <button class="modal-btn login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Se connecter
+                    </button>
+                </a>
+                <a href="/registerClient">
+                    <button class="modal-btn register">
+                        <i class="fas fa-user-plus"></i>
+                        S'inscrire
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Admin améliorée -->
+    <div id="admin-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('admin-modal')">&times;</span>
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h2 class="modal-title">Espace Admin</h2>
+                <p class="modal-subtitle">Accédez au panneau d'administration</p>
+            </div>
+            <div class="modal-buttons">
+                <a href="/loginAdmin">
+                    <button class="modal-btn login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Se connecter
+                    </button>
+                </a>
+                <a href="/registerAdmin">
+                    <button class="modal-btn register">
+                        <i class="fas fa-user-plus"></i>
+                        S'inscrire
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-link">
+        <a href="http://localhost:3000/dev">À propos du projet</a>
+    </div>
+
+    <script>
+        // Fonctions pour ouvrir et fermer les modales
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Fermer la modale en cliquant à l'extérieur
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target === modals[i]) {
+                    modals[i].classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        }
+        
+        // Fermer avec la touche Échap
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modals = document.getElementsByClassName('modal');
+                for (let i = 0; i < modals.length; i++) {
+                    if (modals[i].classList.contains('active')) {
+                        modals[i].classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

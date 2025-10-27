@@ -1,0 +1,74 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 40px 20px;
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    color: white;
+  }
+  
+  .meteo-wrapper {
+    max-width: 1000px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  
+  #container-meteo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+  
+  .carte-meteo {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    width: 200px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    backdrop-filter: blur(5px);
+  }
+  
+  .carte-meteo h3 {
+    margin-bottom: 10px;
+    color: #cfa20e;
+    font-size: 1.2rem;
+  }
+  
+  .carte-meteo img {
+    width: 60px;
+    height: 60px;
+    margin-top: 10px;
+  }
+  
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    background-color: #ffffffcc;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #0072ff;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  
+  button:hover {
+    background-color: #f0f0f0;
+  }
+  
+  .refresh-wrapper {
+    text-align: center;
+  }
+  

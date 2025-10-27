@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Trajet</title>
+    <link rel="stylesheet" href="/assets/css/edit.css">
+</head>
+<body>
+    <div class="form-wrapper">
+        <div class="page-title">
+            <h1>Modifier le Trajet</h1>
+            <p class="page-subtitle">Mettez à jour les informations du trajet</p>
+        </div>
+
+        <form action="/updateTrajet" method="POST" class="form-container">
+            <input type="hidden" name="idTrajet" id="idTrajet">
+
+            <div class="form-group">
+                <label for="villeDepart">Ville de départ :</label>
+                <input type="text" id="villeDepart" name="villeDepart" required>
+            </div>
+
+            <div class="form-group">
+                <label for="villeArrivee">Ville d’arrivée :</label>
+                <input type="text" id="villeArrivee" name="villeArrivee" required>
+            </div>
+
+            <div class="form-group">
+            <label for="distanceTrajet">
+                <i class="fas fa-road"></i>Distance du trajet (km) :</label>
+                <input type="number" id="distanceTrajet" name="distanceTrajet" step="0.01" placeholder="Distance en kilomètres" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dateDepart">Date de départ :</label>
+                <input type="date" id="dateDepart" name="dateDepart" required>
+            </div>
+
+            <div class="form-group">
+                <label for="heureDepart">Heure de départ :</label>
+                <input type="time" id="heureDepart" name="heureDepart" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dureeEstimee">Durée estimée :</label>
+                <input type="time" id="dureeEstimee" name="dureeEstimee">
+            </div>
+
+            <div class="form-group">
+                <label for="prixPlace">Prix par place :</label>
+                <input type="number" id="prixPlace" name="prixPlace" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="idVehicule">ID du véhicule :</label>
+                <input type="number" id="idVehicule" name="idVehicule" required>
+            </div>
+
+            <div class="form-group">
+                <label for="idChauffeur">ID du chauffeur :</label>
+                <input type="number" id="idChauffeur" name="idChauffeur" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Mettre à jour le trajet</button>
+        </form>
+        <br>
+        <a href="/listTrajets" class="back-link">Annuler</a>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+
+        fetch(`/getTrajet?id=${id}`)
+            .then(res => res.json())
+            .then(trajet => {
+                document.getElementById('idTrajet').value = trajet.idTrajet;
+                document.getElementById('villeDepart').value = trajet.villeDepart;
+                document.getElementById('villeArrivee').value = trajet.villeArrivee;
+                document.getElementById('distanceTrajet').value = trajet.distanceTrajet;
+
+                const date = new Date(trajet.dateDepart);
+                document.getElementById('dateDepart').value = date.toISOString().split('T')[0];
+
+                document.getElementById('heureDepart').value = trajet.heureDepart || '';
+                document.getElementById('dureeEstimee').value = trajet.dureeEstimee || '';
+                document.getElementById('prixPlace').value = trajet.prixPlace;
+                document.getElementById('idVehicule').value = trajet.idVehicule;
+                document.getElementById('idChauffeur').value = trajet.idChauffeur;
+            })
+            .catch(error => console.error(error));
+    </script>
+</body>
+</html>

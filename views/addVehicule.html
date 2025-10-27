@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter un Véhicule - SONATRA+</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/ajout.css">
+</head>
+<body>
+  <!-- Formes décoratives d'arrière-plan -->
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <!-- Header cohérent avec le dashboard -->
+  <header class="dashboard-header">
+    <div class="admin-info">
+      <div class="admin-avatar">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div>
+        <h2>Administrateur</h2>
+        <div class="admin-status">
+          <span class="status-indicator"></span>
+          <span>Connecté</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Vous pouvez ajouter des actions supplémentaires ici -->
+    </div>
+  </header>
+
+  <!-- Navigation de retour -->
+  <div class="back-nav">
+    <a href="/adminDashboard" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      Retour au tableau de bord Admin
+    </a>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="form-wrapper">
+    <div class="page-title">
+      <h1>Ajouter un Véhicule</h1>
+      <p class="page-subtitle">Gestion du parc automobile</p>
+    </div>
+
+    <div class="form-container">
+      <form action="/addVehicule" method="POST">
+        <div class="form-group">
+          <label for="immatriculation">
+            <i class="fas fa-id-card"></i>
+            Immatriculation :
+          </label>
+          <input type="text" id="immatriculation" name="immatriculation" placeholder="Numéro d'immatriculation" required>
+        </div>
+
+        <div class="form-group">
+          <label for="marque">
+            <i class="fas fa-industry"></i>
+            Marque :
+          </label>
+          <input type="text" id="marque" name="marque" placeholder="Marque du véhicule">
+        </div>
+
+        <div class="form-group">
+          <label for="modele">
+            <i class="fas fa-car"></i>
+            Modèle :
+          </label>
+          <input type="text" id="modele" name="modele" placeholder="Modèle du véhicule">
+        </div>
+
+        <div class="form-group">
+          <label for="nbPlaces">
+            <i class="fas fa-users"></i>
+            Nombre de places :
+          </label>
+          <input type="number" id="nbPlaces" name="nbPlaces" placeholder="Nombre de places disponibles" required>
+        </div>
+
+        <div class="form-group">
+          <label for="couleur">
+            <i class="fas fa-palette"></i>
+            Couleur :
+          </label>
+          <input type="text" id="couleur" name="couleur" placeholder="Couleur du véhicule">
+        </div>
+
+        <div class="form-group">
+          <label for="annee">
+            <i class="fas fa-calendar-alt"></i>
+            Année :
+          </label>
+          <input type="number" id="annee" name="annee" placeholder="Année de fabrication" min="1900" max="2030">
+        </div>
+        
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-plus-circle"></i>
+          Ajouter le véhicule
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pop-up de succès -->
+  <div id="successPopup" class="success-popup">
+    <div class="success-popup-content">
+      <div class="success-popup-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>Véhicule ajouté avec succès !</h3>
+      <p>Le véhicule a été ajouté à la base de données avec succès.</p>
+      <div>
+        <button class="success-popup-btn" onclick="closeSuccessPopup()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+  <script>
+    // Vérifier si l'URL contient un paramètre de succès
+    function checkForSuccess() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('success')) {
+        showSuccessPopup();
+        
+        // Nettoyer l'URL pour éviter d'afficher le pop-up à chaque rechargement
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
+    // Afficher le pop-up de succès
+    function showSuccessPopup() {
+      const successPopup = document.getElementById('successPopup');
+      successPopup.style.display = 'flex';
+    }
+
+    // Fermer le pop-up de succès
+    function closeSuccessPopup() {
+      const successPopup = document.getElementById('successPopup');
+      successPopup.style.display = 'none';
+    }
+
+    // Vérifier les succès au chargement de la page
+    window.onload = checkForSuccess;
+  </script>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Réserver un trajet - SONATRA+</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Global Styles */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(to right, #6a11cb, #2575fc);
+        color: #fff;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    /* Formes décoratives d'arrière-plan */
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        animation: float 8s ease-in-out infinite;
+        z-index: 0;
+    }
+
+    .shape-1 {
+        width: 200px;
+        height: 200px;
+        top: -50px;
+        left: -50px;
+        animation-delay: 0s;
+    }
+
+    .shape-2 {
+        width: 120px;
+        height: 120px;
+        bottom: 50px;
+        right: 80px;
+        animation-delay: 1s;
+    }
+
+    .shape-3 {
+        width: 80px;
+        height: 80px;
+        bottom: 150px;
+        left: 100px;
+        animation-delay: 2s;
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-15px) rotate(5deg);
+        }
+    }
+
+    /* Conteneur principal */
+    .reservation-container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        border-radius: 20px;
+        padding: 40px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        z-index: 10;
+        animation: fadeIn 1s ease-out;
+    }
+
+    /* En-tête */
+    .reservation-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        color: #ffeaa7;
+    }
+
+    .reservation-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        color: #ffeaa7;
+    }
+
+    /* Formulaire */
+    .reservation-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-group label i {
+        color: #ffeaa7;
+        width: 20px;
+    }
+
+    .form-input {
+        background: rgba(255, 255, 255, 0.15);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 15px 20px;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #ffeaa7;
+        background: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 0 0 3px rgba(255, 234, 167, 0.3);
+    }
+
+    .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    select.form-input {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffeaa7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        background-size: 16px;
+    }
+
+    /* Bouton de soumission */
+    .submit-btn {
+        background: linear-gradient(to right, #00c9a7, #00a48a);
+        color: white;
+        padding: 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .submit-btn:hover {
+        background: linear-gradient(to right, #00a48a, #008f78);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Lien retour */
+    .back-link {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .back-link a {
+        color: #ffeaa7;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.3s ease;
+    }
+
+    .back-link a:hover {
+        color: white;
+        text-decoration: underline;
+    }
+
+    /* Animation fade-in */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .reservation-container {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+        }
+
+        .form-input {
+            padding: 12px 15px;
+        }
+    }
+
+    /* Style pour les options du select */
+    option {
+        background: #2d3748;
+        color: white;
+        padding: 10px;
+    }
+
+    
+  </style>
+</head>
+<body>
+    <!-- Formes décoratives d'arrière-plan -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <div class="reservation-container">
+        <div class="reservation-header">
+            <h1>Réserver un trajet</h1>
+            <p class="reservation-subtitle">Choisissez votre destination et complétez votre réservation</p>
+        </div>
+
+        <form id="reservationForm" class="reservation-form" onsubmit="redirectToConfirmation(event)">
+            <div class="form-group">
+                <label for="nom">
+                    <i class="fas fa-user"></i>
+                    Au nom de :
+                </label>
+                <input type="text" name="nom" id="nom" class="form-input" placeholder="Votre nom complet" required>
+            </div>
+
+            <div class="form-group">
+                <label for="trajet">
+                    <i class="fas fa-route"></i>
+                    Choisir un trajet :
+                </label>
+                <select name="idTrajet" id="trajet" class="form-input">
+                    <!-- Les options seront ajoutées dynamiquement par JavaScript -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="nombrePlaces">
+                    <i class="fas fa-users"></i>
+                    Nombre de places :
+                </label>
+                <input type="number" name="nombrePlaces" id="nombrePlaces" class="form-input" min="1" placeholder="Nombre de personnes" required>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-ticket-alt"></i>
+                Réserver maintenant
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="/clientDashboard">
+                <i class="fas fa-arrow-left"></i>
+                Retour au tableau de bord
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Récupération des trajets disponibles depuis le backend (requête GET)
+        fetch('/getTrajets')
+          .then(response => response.json())
+          .then(trajets => {
+              const selectElement = document.getElementById('trajet');
+              
+              // Option par défaut
+              const defaultOption = document.createElement('option');
+              defaultOption.value = "";
+              defaultOption.textContent = "Sélectionnez un trajet";
+              defaultOption.disabled = true;
+              defaultOption.selected = true;
+              selectElement.appendChild(defaultOption);
+              
+              trajets.forEach(trajet => {
+                  const option = document.createElement('option');
+                  option.value = trajet.idTrajet;
+
+                  // Formatage de la date et de l'heure
+                  const dateDepart = new Date(trajet.dateDepart);
+                  const heureDepart = new Date(`1970-01-01T${trajet.heureDepart}`);
+
+                  // Formatage simple de la date (jour/mois/année)
+                  const formattedDate = `${dateDepart.getDate().toString().padStart(2, '0')}/${(dateDepart.getMonth() + 1).toString().padStart(2, '0')}/${dateDepart.getFullYear()}`;
+
+                  // Formatage simple de l'heure (heure:minute)
+                  const formattedHeure = `${heureDepart.getHours().toString().padStart(2, '0')}:${heureDepart.getMinutes().toString().padStart(2, '0')}`;
+
+                  // Ajouter le prix à l'option
+                  const prix = trajet.prixPlace ? `${trajet.prixPlace} Ar` : 'Non défini';
+
+                  // Créer le texte de l'option avec le trajet, la date, l'heure et le prix
+                  option.textContent = `${trajet.villeDepart} → ${trajet.villeArrivee} - ${formattedDate} ${formattedHeure} - Prix: ${prix}`;
+                  
+                  // Stocker le prix dans un attribut data pour le calcul
+                  option.setAttribute('data-prix', trajet.prixPlace || 0);
+
+                  selectElement.appendChild(option);
+              });
+          })
+          .catch(error => console.log('Erreur de chargement des trajets:', error));
+
+        // Fonction pour rediriger vers la page de confirmation avec les paramètres
+let reservationData = {}; // Variable globale pour stocker les données temporairement
+
+function redirectToConfirmation(event) {
+    event.preventDefault();
+
+    const nom = document.getElementById('nom').value;
+    const idTrajet = document.getElementById('trajet').value;
+    const nombrePlaces = document.getElementById('nombrePlaces').value;
+
+    if (!idTrajet) {
+        alert('Veuillez sélectionner un trajet');
+        return;
+    }
+
+    const selectedOption = document.getElementById('trajet').selectedOptions[0];
+    const prixParPlace = selectedOption.getAttribute('data-prix');
+    const prixTotal = prixParPlace * nombrePlaces;
+
+    // Stocker les données temporairement
+    reservationData = { nom, idTrajet, nombrePlaces, prixTotal };
+
+    // Ouvrir la modale
+    document.getElementById('passwordModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('passwordModal').style.display = 'none';
+}
+
+
+function validatePassword() {
+    const password = document.getElementById('confirmPassword').value;
+
+    fetch('/confirmPassword', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            closeModal();
+            // Rediriger vers la confirmation ou envoyer la réservation
+            window.location.href = `/confirmReservation?idTrajet=${reservationData.idTrajet}&nombrePlaces=${reservationData.nombrePlaces}&prixTotal=${reservationData.prixTotal}&nom=${encodeURIComponent(reservationData.nom)}`;
+        } else {
+            alert('Mot de passe incorrect');
+        }
+    })
+    .catch(err => console.error(err));
+}
+
+    </script>
+
+  <!-- Modale de confirmation -->
+<div id="passwordModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000;">
+    <div style="background:white; padding:30px; border-radius:15px; max-width:400px; width:90%; text-align:center; color:black;">
+        <h3>Confirmez votre réservation</h3>
+        <p>Veuillez saisir votre mot de passe :</p>
+        <input type="password" id="confirmPassword" placeholder="Mot de passe" style="padding:10px; width:80%; margin-bottom:15px; border-radius:5px;">
+        <div>
+            <button onclick="validatePassword()" style="padding:10px 20px; margin-right:10px;">Confirmer</button>
+            <button onclick="closeModal()" style="padding:10px 20px;">Annuler</button>
+        </div>
+    </div>
+</div>
+  
+</body>
+</html>

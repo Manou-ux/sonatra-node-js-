@@ -1,0 +1,168 @@
+/* Reset et base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    height: 100vh;
+    color: white;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  
+  /* Conteneur central */
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+  }
+  
+  /* Titre principal */
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 5px;
+    animation: fadeIn 2s ease-out;
+  }
+  
+  /* Slogan */
+  .slogan {
+    margin-bottom: 30px;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: #ffeaa7;
+    animation: fadeIn 2s ease-out;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.4);
+    letter-spacing: 1px;
+  }
+  
+  /* Groupe de boutons */
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  /* Sous-groupes */
+  .login-buttons,
+  .register-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 25px;
+  }
+  
+  /* Boutons de connexion */
+  .login-buttons button {
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 5px;
+    background: #2575fc;
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  
+  /* Boutons d'inscription */
+  .register-buttons {
+    margin-top: 40px;
+  }
+  
+  .register-buttons button {
+    padding: 12px 25px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    background: #00c9a7;
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  
+  button:hover {
+    transform: scale(1.05);
+  }
+  
+  .login-buttons button:hover {
+    background: #6a11cb;
+  }
+  
+  .register-buttons button:hover {
+    background: #00a48a;
+  }
+  
+  button:focus {
+    outline: none;
+  }
+  
+  /* Lien sans soulignement */
+  a {
+    text-decoration: none;
+  }
+  
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 2.2rem;
+    }
+  
+    .slogan {
+      font-size: 1rem;
+    }
+  
+    button {
+      font-size: 1rem;
+      padding: 12px 25px;
+    }
+  }
+  
+  .footer-link {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+  }
+  
+  .footer-link a {
+    color: #ffeaa7;
+    font-weight: bold;
+    font-size: 1rem;
+    text-decoration: underline;
+    transition: color 0.3s ease;
+  }
+  
+  .footer-link a:hover {
+    color: #ffffff;
+  }
+  
+

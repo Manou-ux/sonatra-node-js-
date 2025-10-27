@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter un Chauffeur - SONATRA+</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Styles globaux cohérents avec le dashboard */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Formes décoratives d'arrière-plan */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .shape-1 {
+            width: 250px;
+            height: 250px;
+            top: -80px;
+            left: -80px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 50px;
+            right: 100px;
+            animation-delay: 1s;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 150px;
+            left: 100px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Header cohérent avec le dashboard */
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(to right, #00c9a7, #00a48a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+
+        /* Navigation de retour */
+        .back-nav {
+            margin: 20px 40px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        /* Contenu principal */
+        .form-wrapper {
+            max-width: 500px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #ffeaa7;
+            opacity: 0.9;
+        }
+
+        /* Formulaire amélioré */
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group label i {
+            width: 20px;
+            color: #00c9a7;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .back-nav {
+                margin: 15px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+
+        /* Style du pop-up de succès */
+        .success-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-popup-content {
+            background: linear-gradient(to bottom, #28a745, #20c997);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            animation: popIn 0.4s ease-out;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .success-popup-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .success-popup h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .success-popup p {
+            margin-bottom: 20px;
+            color: white;
+            line-height: 1.5;
+        }
+
+        .success-popup-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #28a745;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .success-popup-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive pour le pop-up */
+        @media (max-width: 768px) {
+            .success-popup-content {
+                padding: 20px;
+                margin: 0 20px;
+            }
+
+            .success-popup h3 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Formes décoratives d'arrière-plan -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <!-- Header cohérent avec le dashboard -->
+    <header class="dashboard-header">
+        <div class="admin-info">
+            <div class="admin-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <h2>Administrateur</h2>
+                <div class="admin-status">
+                    <span class="status-indicator"></span>
+                    <span>Connecté</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <!-- Vous pouvez ajouter des actions supplémentaires ici -->
+        </div>
+    </header>
+
+    <!-- Navigation de retour -->
+    <div class="back-nav">
+        <a href="/adminDashboard" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Retour au tableau de bord Admin
+        </a>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="form-wrapper">
+        <div class="page-title">
+            <h1>Ajouter un Chauffeur</h1>
+            <p class="page-subtitle">Gestion des ressources chauffeurs</p>
+        </div>
+
+        <div class="form-container">
+            <form action="/addChauffeur" method="POST">
+                <div class="form-group">
+                    <label for="nom">
+                        <i class="fas fa-signature"></i>
+                        Nom :
+                    </label>
+                    <input type="text" name="nom" id="nom" placeholder="Entrez le nom du chauffeur" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="prenom">
+                        <i class="fas fa-signature"></i>
+                        Prénom :
+                    </label>
+                    <input type="text" name="prenom" id="prenom" placeholder="Entrez le prénom du chauffeur" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cin">
+                        <i class="fas fa-id-card"></i>
+                        CIN :
+                    </label>
+                    <input type="text" name="cin" id="cin" placeholder="Numéro de carte d'identité" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="telephone">
+                        <i class="fas fa-phone"></i>
+                        Téléphone :
+                    </label>
+                    <input type="text" name="telephone" id="telephone" placeholder="Numéro de téléphone" required>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Ajouter le chauffeur
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Pop-up de succès -->
+    <div id="successPopup" class="success-popup">
+        <div class="success-popup-content">
+            <div class="success-popup-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Chauffeur ajouté avec succès !</h3>
+            <p>Le chauffeur a été ajouté à la base de données avec succès.</p>
+            <div>
+                <button class="success-popup-btn" onclick="closeSuccessPopup()">Fermer</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Animation d'entrée pour le formulaire
+        document.addEventListener('DOMContentLoaded', function() {
+            const formContainer = document.querySelector('.form-container');
+            formContainer.style.animation = 'fadeIn 0.8s ease-in';
+        });
+
+        // Vérifier si l'URL contient un paramètre de succès
+        function checkForSuccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('success')) {
+                showSuccessPopup();
+                
+                // Nettoyer l'URL pour éviter d'afficher le pop-up à chaque rechargement
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }
+
+        // Afficher le pop-up de succès
+        function showSuccessPopup() {
+            const successPopup = document.getElementById('successPopup');
+            successPopup.style.display = 'flex';
+        }
+
+        // Fermer le pop-up de succès
+        function closeSuccessPopup() {
+            const successPopup = document.getElementById('successPopup');
+            successPopup.style.display = 'none';
+        }
+
+        // Vérifier les succès au chargement de la page
+        window.onload = checkForSuccess;
+    </script>
+</body>
+</html>

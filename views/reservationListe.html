@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des Réservations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            dark: '#1F2937',
+            light: '#F9FAFB'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-Radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .pagination-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border-Radius: 0.375rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .animate-pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .collapsible-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    
+    .collapsible-content.expanded {
+      max-height: 1000px;
+    }
+  </style>
+</head>
+<body class="p-6">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 p-5 bg-white rounded-xl shadow-lg">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800">
+          <i class="fas fa-ticket-alt text-primary mr-3"></i>Gestion des Réservations
+        </h1>
+        <p class="text-gray-600 mt-2">Consultez et gérez toutes les réservations de votre système</p>
+      </div>
+      <div class="mt-4 md:mt-0">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm text-gray-500">Statut:</span>
+          <span class="status-badge bg-green-100 text-green-800">
+            <i class="fas fa-circle text-green-500 mr-1" style="font-size: 6px;"></i> Système actif
+          </span>
+        </div>
+        <div class="text-xs text-gray-500 mt-1">Dernière mise à jour: aujourd'hui</div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+        <div class="flex items-center">
+          <div class="p-3 rounded-lg bg-blue-100 text-primary">
+            <i class="fas fa-ticket-alt text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <h2 class="text-2xl font-bold text-gray-800" id="totalReservations">0</h2>
+            <p class="text-gray-600 text-sm">Total réservations</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+        <div class="flex items-center">
+          <div class="p-3 rounded-lg bg-green-100 text-secondary">
+            <i class="fas fa-users text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <h2 class="text-2xl font-bold text-gray-800" id="totalClients">0</h2>
+            <p class="text-gray-600 text-sm">Clients uniques</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+        <div class="flex items-center">
+          <div class="p-3 rounded-lg bg-purple-100 text-purple-600">
+            <i class="fas fa-chair text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <h2 class="text-2xl font-bold text-gray-800" id="totalPlaces">0</h2>
+            <p class="text-gray-600 text-sm">Places réservées</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+        <div class="flex items-center">
+          <div class="p-3 rounded-lg bg-yellow-100 text-yellow-600">
+            <i class="fas fa-money-bill-wave text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <h2 class="text-2xl font-bold text-gray-800" id="totalRevenue">0 Ar</h2>
+            <p class="text-gray-600 text-sm">Chiffre d'affaires</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section des Statistiques de Places (Nouveau) - Version pliable -->
+    <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-gray-800 cursor-pointer" id="statsToggle">
+          <i class="fas fa-bus text-primary mr-2"></i>Disponibilité des Places par Trajet
+          <i class="fas fa-chevron-down ml-2 text-gray-500 text-sm transition-transform" id="statsToggleIcon"></i>
+        </h3>
+        <div class="flex items-center space-x-2">
+          <button onclick="location.reload()" class="bg-primary text-white px-3 py-1 rounded-lg text-sm hover:bg-blue-600 transition">
+            <i class="fas fa-sync-alt mr-1"></i>Actualiser
+          </button>
+        </div>
+      </div>
+      
+      <div class="collapsible-content" id="statsContent">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Trajet</th>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Date Départ</th>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Véhicule</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Total Places</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Occupées</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Disponibles</th>
+              </tr>
+            </thead>
+            <tbody id="placeStatsTable" class="divide-y divide-gray-200">
+              <tr>
+                <td colspan="6" class="py-4 text-center text-gray-500">
+                  <i class="fas fa-spinner fa-spin mr-2"></i>Chargement des statistiques...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Search (compact) -->
+    <div class="bg-white rounded-xl shadow-md p-4 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex-1 md:max-w-xs">
+          <div class="relative">
+            <input type="text" id="searchInput" placeholder="Recherche par ID, client, trajet..." class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+            <i class="fas fa-search absolute left-2 top-2.5 text-gray-400 text-sm"></i>
+          </div>
+        </div>
+        <div class="flex flex-wrap md:flex-nowrap gap-2">
+          <select id="sortSelect" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+            <option value="date-desc">Plus récent</option>
+            <option value="date-asc">Plus ancien</option>
+            <option value="price-desc">Prix élevé</option>
+            <option value="price-asc">Prix bas</option>
+          </select>
+          <select id="filterTrajet" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+            <option value="all">Tous les trajets</option>
+            <!-- Options chargées dynamiquement -->
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="min-w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-hashtag mr-1"></i> ID Réservation
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-user mr-1"></i> Client
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-route mr-1"></i> Trajet
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-chair mr-1"></i> Places
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-money-bill-wave mr-1"></i> Prix Total
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <i class="fas fa-calendar mr-1"></i> Date Réservation
+              </th>
+              <th class="py-4 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody id="reservationTable" class="bg-white divide-y divide-gray-200">
+            <!-- Loading state -->
+            <tr>
+              <td colspan="7" class="py-8 text-center">
+                <div class="flex justify-center items-center">
+                  <div class="animate-pulse bg-gray-200 h-8 w-8 rounded-full mr-3"></div>
+                  <span class="text-gray-500">Chargement des réservations...</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="bg-white px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+        <div class="text-sm text-gray-700">
+          Affichage des réservations <span id="paginationStart">0</span> à <span id="paginationEnd">0</span> sur <span id="totalItems">0</span>
+        </div>
+        <div class="flex space-x-2" id="paginationControls">
+          <!-- Contrôles de pagination générés dynamiquement -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer note -->
+    <div class="mt-8 text-center text-gray-500 text-sm">
+      <p>© 2023 Système de Réservation - Tous droits réservés</p>
+    </div>
+  </div>
+
+  <script>
+  // Variables globales pour stocker les données
+  let allReservations = [];
+  let filteredReservations = [];
+  let utilisateursMap = new Map();
+  let trajetsMap = new Map();
+  let currentPage = 1;
+  const itemsPerPage = 10; // 10 réservations par page (au lieu de 15)
+
+  // --- Fonctions pour les statistiques de places ---
+  async function loadPlaceStats() {
+    const dateFilter = new Date().toISOString().split('T')[0]; // Utiliser la date du jour par défaut
+    
+    try {
+      // Récupérer les données des trajets, véhicules et réservations
+      const [trajets, vehicules, reservations] = await Promise.all([
+        fetch('/getTrajets').then(res => res.json()),
+        fetch('/getVehicules').then(res => res.json()),
+        fetch('/getReservations').then(res => res.json())
+      ]);
+
+      const table = document.getElementById('placeStatsTable');
+      table.innerHTML = '';
+
+      trajets.forEach(trajet => {
+        const vehicule = vehicules.find(v => v.idVehicule === trajet.idVehicule);
+        const reservationsTrajet = reservations.filter(r => r.idTrajet === trajet.idTrajet);
+        
+        const placesOccupees = reservationsTrajet.reduce((sum, r) => sum + parseInt(r.nombrePlaces || 0), 0);
+        const totalPlaces = vehicule ? vehicule.nbPlaces : 0;
+        const placesDisponibles = totalPlaces - placesOccupees;
+
+        // Formater la date et l'heure de départ
+        const dateDepart = new Date(trajet.dateDepart);
+        const formattedDate = dateDepart.toLocaleDateString('fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+        const formattedTime = trajet.heureDepart || '00:00';
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+
+        row.innerHTML = `
+          <td class="py-3 px-4">${trajet.villeDepart} → ${trajet.villeArrivee}</td>
+          <td class="py-3 px-4">${formattedDate} à ${formattedTime}</td>
+          <td class="py-3 px-4">${vehicule ? vehicule.modele : 'Inconnu'}</td>
+          <td class="py-3 px-4 text-center font-bold">${totalPlaces}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700 font-semibold">${placesOccupees}</span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700 font-semibold">${placesDisponibles}</span>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+
+    } catch (error) {
+      console.error('Erreur chargement stats places:', error);
+      document.getElementById('placeStatsTable').innerHTML = `
+        <tr>
+          <td colspan="6" class="py-4 text-center text-red-500">
+            <i class="fas fa-exclamation-triangle mr-2"></i>Erreur de chargement
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  // --- Fonctions pour récupérer les données ---
+  async function fetchUtilisateurs() {
+    try {
+      const response = await fetch('/getUtilisateurs');
+      return await response.json();
+    } catch (error) {
+      console.error('Erreur récupération utilisateurs:', error);
+      return [];
+    }
+  }
+
+  async function fetchTrajets() {
+    try {
+      const response = await fetch('/getTrajets');
+      return await response.json();
+    } catch (error) {
+      console.error('Erreur récupération trajets:', error);
+      return [];
+    }
+  }
+
+  async function fetchVehicules() {
+    try {
+      const response = await fetch('/getVehicules');
+      return await response.json();
+    } catch (error) {
+      console.error('Erreur récupération véhicules:', error);
+      return [];
+    }
+  }
+
+  // --- Fonctions de tri et filtre ---
+  function sortReservations(reservations, sortBy) {
+    const sorted = [...reservations];
+    
+    switch(sortBy) {
+      case 'date-desc':
+        return sorted.sort((a, b) => new Date(b.dateReservation) - new Date(a.dateReservation));
+      case 'date-asc':
+        return sorted.sort((a, b) => new Date(a.dateReservation) - new Date(b.dateReservation));
+      case 'price-desc':
+        return sorted.sort((a, b) => parseFloat(b.prixTotal) - parseFloat(a.prixTotal));
+      case 'price-asc':
+        return sorted.sort((a, b) => parseFloat(a.prixTotal) - parseFloat(b.prixTotal));
+      default:
+        return sorted;
+    }
+  }
+
+  function filterReservations(reservations) {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const trajetFilter = document.getElementById('filterTrajet').value;
+    
+    return reservations.filter(reservation => {
+      // Filtre par recherche avancée
+      if (searchTerm) {
+        const client = utilisateursMap.get(reservation.idUtilisateur);
+        const trajet = trajetsMap.get(reservation.idTrajet);
+        
+        const searchTermLower = searchTerm.toLowerCase();
+        
+        const searchInIdReservation = reservation.idReservation.toString().includes(searchTerm);
+        const searchInIdClient = reservation.idUtilisateur.toString().includes(searchTerm);
+        
+        // Recherche dans le nom stocké directement dans la réservation
+        const searchInStoredName = reservation.nomUtilisateur ? 
+          reservation.nomUtilisateur.toLowerCase().includes(searchTermLower) : false;
+        
+        // Recherche dans les informations utilisateur (si disponibles)
+        const searchInClientInfo = client ? 
+          (`${client.prenom} ${client.nom}`.toLowerCase().includes(searchTermLower) ||
+           client.prenom.toLowerCase().includes(searchTermLower) ||
+           client.nom.toLowerCase().includes(searchTermLower) ||
+           client.email.toLowerCase().includes(searchTermLower)) : false;
+        
+        // Recherche dans les trajets
+        const searchInTrajet = trajet ? 
+          (trajet.villeDepart.toLowerCase().includes(searchTermLower) ||
+           trajet.villeArrivee.toLowerCase().includes(searchTermLower)) : false;
+        
+        // Vérifier soit le nom stocké, soit les infos utilisateur
+        if (!searchInIdReservation && !searchInIdClient && !searchInStoredName && !searchInClientInfo && !searchInTrajet) {
+          return false;
+        }
+      }
+      
+      // Filtre par trajet
+      if (trajetFilter !== 'all' && reservation.idTrajet != trajetFilter) {
+        return false;
+      }
+      
+      return true;
+    });
+  }
+
+  // --- Pagination ---
+  function updatePagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const paginationControls = document.getElementById('paginationControls');
+    
+    if (totalPages <= 1) {
+      paginationControls.innerHTML = '';
+      return;
+    }
+    
+    let paginationHTML = '';
+    
+    // Bouton Précédent
+    if (currentPage > 1) {
+      paginationHTML += `
+        <button class="pagination-btn bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="changePage(${currentPage - 1})">
+          <i class="fas fa-chevron-left mr-1"></i> Précédent
+        </button>`;
+    }
+    
+    // Pages
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, startPage + 4);
+    
+    for (let i = startPage; i <= endPage; i++) {
+      paginationHTML += `
+        <button class="pagination-btn ${i === currentPage ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}" onclick="changePage(${i})">
+          ${i}
+        </button>`;
+    }
+    
+    // Bouton Suivant
+    if (currentPage < totalPages) {
+      paginationHTML += `
+        <button class="pagination-btn bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="changePage(${currentPage + 1})">
+          Suivant <i class="fas fa-chevron-right ml-1"></i>
+        </button>`;
+    }
+    
+    paginationControls.innerHTML = paginationHTML;
+    
+    // Mettre à jour l'affichage de la plage
+    const startItem = (currentPage - 1) * itemsPerPage + 1;
+    const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+    
+    document.getElementById('paginationStart').textContent = startItem;
+    document.getElementById('paginationEnd').textContent = endItem;
+    document.getElementById('totalItems').textContent = totalItems;
+  }
+
+  function changePage(page) {
+    currentPage = page;
+    updateDisplay();
+  }
+
+  // --- Mettre à jour l'affichage ---
+  function updateDisplay() {
+    const sortBy = document.getElementById('sortSelect').value;
+    filteredReservations = filterReservations(allReservations);
+    const sortedReservations = sortReservations(filteredReservations, sortBy);
+    
+    // Pagination
+    const totalItems = sortedReservations.length;
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedReservations = sortedReservations.slice(startIndex, startIndex + itemsPerPage);
+    
+    const table = document.getElementById('reservationTable');
+    table.innerHTML = '';
+    
+    if (paginatedReservations.length === 0) {
+      table.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <i class="fas fa-ticket-alt text-4xl text-gray-300 mb-3"></i>
+              <h3 class="text-lg font-medium text-gray-500">Aucune réservation trouvée</h3>
+              <p class="text-gray-400 mt-1">Aucune réservation ne correspond à vos critères de recherche.</p>
+            </div>
+          </td>
+        </tr>`;
+    } else {
+      paginatedReservations.forEach(r => {
+        const utilisateur = utilisateursMap.get(r.idUtilisateur);
+        const trajet = trajetsMap.get(r.idTrajet);
+
+        let nomUtilisateur = utilisateur ? `${utilisateur.prenom} ${utilisateur.nom}` : (r.nomUtilisateur || 'Utilisateur inconnu');
+        let emailUtilisateur = utilisateur ? utilisateur.email : `ID: ${r.idUtilisateur}`;
+
+        const row = document.createElement('tr');
+        row.className = "hover:bg-gray-50 transition";
+
+        row.innerHTML = `
+          <td class="py-4 px-6 whitespace-nowrap">
+            <span class="font-mono text-sm text-primary font-semibold">#${r.idReservation}</span>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="h-10 w-10 flex-shrink-0 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-user text-blue-600"></i>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">${nomUtilisateur}</div>
+                <div class="text-sm text-gray-500">${emailUtilisateur}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <div class="text-sm font-medium text-gray-900">
+              ${trajet ? `${trajet.villeDepart} → ${trajet.villeArrivee}` : 'Trajet inconnu'}
+            </div>
+            <div class="text-sm text-gray-500">
+              ${trajet ? `Distance: ${trajet.distanceTrajet} km` : `ID: ${r.idTrajet}`}
+            </div>
+            <div class="text-xs text-gray-400 mt-1">
+              ${trajet ? `Départ: ${new Date(trajet.dateDepart).toLocaleDateString('fr-FR')} ${trajet.heureDepart}` : ''}
+            </div>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+              ${r.nombrePlaces} place(s)
+            </span>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <div class="text-sm font-bold text-green-600">${parseFloat(r.prixTotal).toLocaleString('fr-MG')} Ar</div>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap text-sm text-gray-500">
+            ${new Date(r.dateReservation).toLocaleString('fr-FR')}
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap text-sm font-medium">
+            <div class="flex space-x-2">
+              <button class="edit-btn text-yellow-600 hover:text-yellow-900" data-id="${r.idReservation}">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="delete-btn text-red-600 hover:text-red-900" data-id="${r.idReservation}">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+    }
+    
+    // Mettre à jour les statistiques et la pagination
+    updateStats();
+    updatePagination(totalItems);
+    
+    // Réattacher les événements
+    attachEventListeners();
+  }
+
+  // --- Mettre à jour les statistiques ---
+  function updateStats() {
+    document.getElementById('totalReservations').textContent = filteredReservations.length;
+    document.getElementById('totalClients').textContent = new Set(filteredReservations.map(r => r.idUtilisateur)).size;
+    document.getElementById('totalPlaces').textContent = filteredReservations.reduce((sum, r) => sum + parseInt(r.nombrePlaces || 0), 0);
+    document.getElementById('totalRevenue').textContent = filteredReservations.reduce((sum, r) => sum + parseFloat(r.prixTotal || 0), 0).toLocaleString('fr-MG') + ' Ar';
+  }
+
+  // --- Remplir les filtres ---
+  function populateFilters(trajets) {
+    const trajetFilter = document.getElementById('filterTrajet');
+    
+    // Remplir le filtre des trajets
+    trajetFilter.innerHTML = '<option value="all">Tous les trajets</option>';
+    trajets.forEach(trajet => {
+      const option = document.createElement('option');
+      option.value = trajet.idTrajet;
+      option.textContent = `${trajet.villeDepart} → ${trajet.villeArrivee}`;
+      trajetFilter.appendChild(option);
+    });
+  }
+
+  // --- Attacher les événements ---
+  function attachEventListeners() {
+    // Événements de suppression
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        if (!confirm(`Supprimer la réservation #${id} ?`)) return;
+
+        try {
+          const res = await fetch(`/deleteReservation/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            alert(`Réservation #${id} supprimée.`);
+            loadReservations();
+            loadPlaceStats(); // Recharger les stats après suppression
+          } else alert('Erreur lors de la suppression.');
+        } catch (err) {
+          console.error(err);
+          alert('Erreur serveur.');
+        }
+      });
+    });
+
+    // Événements de modification
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        try {
+          const res = await fetch(`/getReservation/${id}`);
+          const reservation = await res.json();
+          const nouvellesPlaces = prompt('Modifier le nombre de places:', reservation.nombrePlaces);
+          const nouveauPrix = prompt('Modifier le prix total:', reservation.prixTotal);
+          if (nouvellesPlaces !== null && nouveauPrix !== null) {
+            const updateRes = await fetch(`/updateReservation/${id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nombrePlaces: nouvellesPlaces, prixTotal: nouveauPrix })
+            });
+            const updateData = await updateRes.json();
+            if (updateData.success) {
+              alert(`Réservation #${id} modifiée.`);
+              loadReservations();
+              loadPlaceStats(); // Recharger les stats après modification
+            } else alert('Erreur lors de la modification.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Erreur serveur.');
+        }
+      });
+    });
+  }
+
+  // --- Fonction pour gérer le pliage/dépliage des statistiques ---
+  function toggleStatsSection() {
+    const content = document.getElementById('statsContent');
+    const icon = document.getElementById('statsToggleIcon');
+    
+    content.classList.toggle('expanded');
+    
+    if (content.classList.contains('expanded')) {
+      icon.classList.remove('fa-chevron-down');
+      icon.classList.add('fa-chevron-up');
+    } else {
+      icon.classList.remove('fa-chevron-up');
+      icon.classList.add('fa-chevron-down');
+    }
+  }
+
+  // --- Charger et afficher les réservations ---
+  async function loadReservations() {
+    try {
+      const [reservations, utilisateurs, trajets] = await Promise.all([
+        fetch('/getReservations').then(res => res.json()),
+        fetchUtilisateurs(),
+        fetchTrajets()
+      ]);
+
+      allReservations = reservations;
+      currentPage = 1; // Réinitialiser à la première page
+      
+      // Créer des maps pour un accès rapide
+      utilisateursMap = new Map(utilisateurs.map(u => [u.idUtilisateur, u]));
+      trajetsMap = new Map(trajets.map(t => [t.idTrajet, t]));
+
+      // Remplir les filtres
+      populateFilters(trajets);
+      
+      // Mettre à jour l'affichage
+      updateDisplay();
+
+    } catch (err) {
+      console.error('Erreur de chargement:', err);
+      const table = document.getElementById('reservationTable');
+      table.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <i class="fas fa-exclamation-triangle text-4xl text-red-300 mb-3"></i>
+              <h3 class="text-lg font-medium text-red-500">Erreur de chargement</h3>
+              <p class="text-gray-500 mt-1">Impossible de charger les réservations. Veuillez réessayer.</p>
+              <button class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition" onclick="loadReservations()">
+                <i class="fas fa-redo mr-2"></i> Réessayer
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }
+  }
+
+  // Au chargement de la page
+  window.onload = function() {
+    // Ajouter l'événement pour le toggle des statistiques
+    document.getElementById('statsToggle').addEventListener('click', toggleStatsSection);
+    
+    // Déplier la section des statistiques par défaut
+    toggleStatsSection();
+    
+    // Charger les données
+    loadReservations();
+    loadPlaceStats();
+    
+    // Ajouter les écouteurs d'événements pour les filtres
+    document.getElementById('searchInput').addEventListener('input', () => {
+      currentPage = 1; // Revenir à la première page lors d'une nouvelle recherche
+      updateDisplay();
+    });
+    document.getElementById('sortSelect').addEventListener('change', updateDisplay);
+    document.getElementById('filterTrajet').addEventListener('change', () => {
+      currentPage = 1; // Revenir à la première page lors d'un changement de filtre
+      updateDisplay();
+    });
+  };
+  </script>
+</body>
+</html>

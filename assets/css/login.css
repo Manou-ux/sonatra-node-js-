@@ -1,0 +1,132 @@
+/* Reset et base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: radial-gradient(circle at top left, #1e1e2f, #121218);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #f2f2f2;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+  
+  /* Conteneur principal */
+  form {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px 35px;
+    width: 100%;
+    max-width: 420px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 25px rgba(0, 255, 255, 0.1);
+    animation: fadeSlideIn 1.2s ease;
+  }
+  
+  /* Titre */
+  h1 {
+    position: absolute;
+    top: 50px;
+    font-size: 2.8rem;
+    text-align: center;
+    color: #00ffe1;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+    animation: glowTitle 2s ease infinite alternate;
+  }
+  
+  /* Labels */
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #cceeff;
+    font-size: 0.95rem;
+    text-shadow: 0 0 3px rgba(0, 255, 255, 0.2);
+  }
+  
+  /* Champs de saisie */
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    font-size: 1rem;
+    transition: background 0.3s ease, transform 0.2s ease;
+    box-shadow: inset 0 0 8px rgba(0, 255, 255, 0.2);
+  }
+  
+  input:focus {
+    outline: none;
+    background: rgba(0, 255, 255, 0.1);
+    transform: scale(1.02);
+  }
+  
+  /* Bouton */
+  button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #00ffe1, #007fff);
+    color: #0e0e0e;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 255, 255, 0.4);
+  }
+  
+  button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 255, 255, 0.6);
+  }
+  
+  button:focus {
+    outline: none;
+  }
+  
+  /* Animations */
+  @keyframes fadeSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes glowTitle {
+    from {
+      text-shadow: 0 0 10px #00ffe1, 0 0 20px #00ffe1;
+    }
+    to {
+      text-shadow: 0 0 20px #00ffe1, 0 0 30px #007fff;
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 500px) {
+    form {
+      padding: 30px 25px;
+    }
+  
+    h1 {
+      font-size: 2rem;
+      top: 30px;
+    }
+  }
+  

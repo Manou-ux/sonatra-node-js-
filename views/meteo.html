@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Météo des 6 provinces - SONATRA+</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Styles globaux cohérents avec le dashboard */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: #fff;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Formes décoratives d'arrière-plan */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 8s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .shape-1 {
+      width: 250px;
+      height: 250px;
+      top: -80px;
+      left: -80px;
+      animation-delay: 0s;
+    }
+
+    .shape-2 {
+      width: 150px;
+      height: 150px;
+      bottom: 50px;
+      right: 100px;
+      animation-delay: 1s;
+    }
+
+    .shape-3 {
+      width: 100px;
+      height: 100px;
+      bottom: 150px;
+      left: 100px;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(10deg);
+      }
+    }
+
+    /* Header cohérent avec le dashboard */
+    .dashboard-header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 10;
+    }
+
+    .client-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .client-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(to right, #00c9a7, #00a48a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .client-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4CAF50;
+      box-shadow: 0 0 10px #4CAF50;
+    }
+
+    /* Navigation de retour */
+    .back-nav {
+      margin: 20px 40px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateX(-5px);
+    }
+
+    /* Contenu principal */
+    .meteo-wrapper {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-title {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeIn 1s ease-out;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .page-subtitle {
+      font-size: 1.2rem;
+      color: #ffeaa7;
+      opacity: 0.9;
+    }
+
+    /* Conteneur des cartes météo en 2 lignes de 3 colonnes */
+    #container-meteo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      width: 100%;
+      margin-bottom: 40px;
+    }
+
+    /* Cartes météo compactes comme dans l'original */
+    .carte-meteo {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    .carte-meteo::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(to right, #00c9a7, #00a48a);
+    }
+
+    .carte-meteo:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .carte-meteo h3 {
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+      color: #cfa20e;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .temperature {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 10px 0;
+      color: #ffeaa7;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .description {
+      font-size: 1rem;
+      margin-bottom: 15px;
+      text-transform: capitalize;
+    }
+
+    .carte-meteo img {
+      width: 60px;
+      height: 60px;
+      margin: 10px 0;
+      filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.3));
+    }
+
+    .details-meteo {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .detail-item i {
+      font-size: 1rem;
+      margin-bottom: 5px;
+      color: #00c9a7;
+    }
+
+    .detail-value {
+      font-size: 0.8rem;
+    }
+
+    /* Bouton de rafraîchissement */
+    .refresh-wrapper {
+      text-align: center;
+    }
+
+    .refresh-btn {
+      padding: 12px 30px;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Indicateur de chargement */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      #container-meteo {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+      }
+
+      .back-nav {
+        margin: 15px 20px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      #container-meteo {
+        grid-template-columns: 1fr;
+      }
+
+      .carte-meteo {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Formes décoratives d'arrière-plan -->
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <!-- Header cohérent avec le dashboard -->
+  <header class="dashboard-header">
+    <div class="client-info">
+      <div class="client-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div>
+        <h2>Client</h2>
+        <div class="client-status">
+          <span class="status-indicator"></span>
+          <span>Connecté</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Vous pouvez ajouter des actions supplémentaires ici -->
+    </div>
+  </header>
+
+  <!-- Navigation de retour -->
+  <div class="back-nav">
+      <button class="refresh-btn" onclick="rafraichirMeteo()">
+        <i class="fas fa-sync-alt"></i>
+        Rafraîchir la météo
+      </button>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="meteo-wrapper">
+    <div class="page-title">
+      <h1>Météo des 6 provinces</h1>
+      <p class="page-subtitle">Informations météorologiques en temps réel</p>
+    </div>
+
+    <div id="container-meteo"></div>
+
+    <div class="refresh-wrapper">
+    <a href="/clientDashboard" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      Retour au tableau de bord
+    </a>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = '35b3b17ccbc81d26a48dcb3e4721867f';
+    const villes = ['Antananarivo', 'Fianarantsoa', 'Toamasina', 'Mahajanga', 'Toliara', 'Antsiranana'];
+    const container = document.getElementById('container-meteo');
+
+    function afficherCarteMeteo(data) {
+      return `
+        <div class="carte-meteo">
+          <h3>${data.name}</h3>
+          <div class="temperature">${data.main.temp} °C</div>
+          <div class="description">${data.weather[0].description}</div>
+          <img src="http://openweathermap.org/img/wn/${data.weather[0].icon}.png" alt="${data.weather[0].description}" />
+          <div class="details-meteo">
+            <div class="detail-item">
+              <i class="fas fa-tint"></i>
+              <span class="detail-value">${data.main.humidity}%</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-wind"></i>
+              <span class="detail-value">${data.wind.speed} m/s</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function afficherChargement() {
+      container.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+          <div class="loading" style="margin: 0 auto;"></div>
+          <p style="margin-top: 15px;">Chargement des données météo...</p>
+        </div>
+      `;
+    }
+
+    function chargerMeteo() {
+      // Afficher l'indicateur de chargement
+      afficherChargement();
+      
+      let loadedCount = 0;
+      const totalCount = villes.length;
+      
+      container.innerHTML = '';
+
+      villes.forEach(ville => {
+        const key = `meteo_${ville}`;
+        const timestampKey = `${key}_timestamp`;
+
+        if (navigator.onLine) {
+          fetch(`https://api.openweathermap.org/data/2.5/weather?q=${ville}&appid=${apiKey}&units=metric&lang=fr`)
+            .then(res => res.json())
+            .then(data => {
+              localStorage.setItem(key, JSON.stringify(data));
+              localStorage.setItem(timestampKey, Date.now());
+              container.innerHTML += afficherCarteMeteo(data);
+              loadedCount++;
+              
+              // Si toutes les villes sont chargées, appliquer les animations
+              if (loadedCount === totalCount) {
+                appliquerAnimationsCartes();
+              }
+            })
+            .catch(() => {
+              container.innerHTML += `
+                <div class="carte-meteo">
+                  <h3>${ville}</h3>
+                  <p>Erreur de chargement</p>
+                  <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #ff6b6b;"></i>
+                </div>
+              `;
+              loadedCount++;
+              
+              if (loadedCount === totalCount) {
+                appliquerAnimationsCartes();
+              }
+            });
+        } else {
+          const cachedData = localStorage.getItem(key);
+          if (cachedData) {
+            const data = JSON.parse(cachedData);
+            container.innerHTML += afficherCarteMeteo(data);
+          } else {
+            container.innerHTML += `
+              <div class="carte-meteo">
+                <h3>${ville}</h3>
+                <p>Pas de données disponibles</p>
+                <i class="fas fa-cloud-slash" style="font-size: 2rem;"></i>
+              </div>
+            `;
+          }
+          loadedCount++;
+          
+          if (loadedCount === totalCount) {
+            appliquerAnimationsCartes();
+          }
+        }
+      });
+    }
+
+    function appliquerAnimationsCartes() {
+      const cartes = document.querySelectorAll('.carte-meteo');
+      cartes.forEach((carte, index) => {
+        carte.style.animationDelay = `${index * 0.1}s`;
+      });
+    }
+
+    function rafraichirMeteo() {
+      const btn = document.querySelector('.refresh-btn');
+      const originalText = btn.innerHTML;
+      
+      btn.innerHTML = '<span class="loading"></span> Rafraîchissement...';
+      btn.disabled = true;
+      
+      chargerMeteo();
+      
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }, 2000);
+    }
+
+    // Chargement initial
+    document.addEventListener('DOMContentLoaded', function() {
+      chargerMeteo();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Statistiques Publiques des Trajets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            dark: '#1F2937',
+            light: '#F9FAFB'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    .collapsible-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .collapsible-content.expanded {
+      max-height: 1000px;
+    }
+    .hover-row:hover {
+      background-color: #f9fafb;
+    }
+  </style>
+</head>
+<body class="p-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-gray-800 cursor-pointer" id="statsToggle">
+          <i class="fas fa-bus text-primary mr-2"></i>Statistiques des Places par Trajet
+          <i class="fas fa-chevron-down ml-2 text-gray-500 text-sm transition-transform" id="statsToggleIcon"></i>
+        </h3>
+<button onclick="location.reload()" class="bg-primary text-white px-3 py-1 rounded-lg text-sm hover:bg-blue-600 transition">
+  <i class="fas fa-sync-alt mr-1"></i>Actualiser
+</button>
+      </div>
+      
+      <div class="collapsible-content" id="statsContent">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Trajet</th>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Date Départ</th>
+                <th class="py-3 px-4 text-left font-medium text-gray-500 uppercase">Véhicule</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Total Places</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Occupées</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Disponibles</th>
+                <th class="py-3 px-4 text-center font-medium text-gray-500 uppercase">Prix Unité</th>
+              </tr>
+            </thead>
+            <tbody id="placeStatsTable" class="divide-y divide-gray-200">
+              <tr>
+                <td colspan="7" class="py-4 text-center text-gray-500">
+                  <i class="fas fa-spinner fa-spin mr-2"></i>Chargement des statistiques...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle section pliable
+    function toggleStatsSection() {
+      const content = document.getElementById('statsContent');
+      const icon = document.getElementById('statsToggleIcon');
+      content.classList.toggle('expanded');
+      if (content.classList.contains('expanded')) {
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+      } else {
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+      }
+    }
+
+    document.getElementById('statsToggle').addEventListener('click', toggleStatsSection);
+    toggleStatsSection(); // Déplier par défaut
+
+    // Charger les statistiques
+    async function loadPlaceStats() {
+      try {
+        const [trajets, vehicules, reservations] = await Promise.all([
+          fetch('/getTrajets').then(res => res.json()),
+          fetch('/getVehicules').then(res => res.json()),
+          fetch('/getReservations').then(res => res.json())
+        ]);
+
+        const table = document.getElementById('placeStatsTable');
+        table.innerHTML = '';
+
+        trajets.forEach(trajet => {
+          const vehicule = vehicules.find(v => v.idVehicule === trajet.idVehicule);
+          const reservationsTrajet = reservations.filter(r => r.idTrajet === trajet.idTrajet);
+
+          const placesOccupees = reservationsTrajet.reduce((sum, r) => sum + parseInt(r.nombrePlaces || 0), 0);
+          const totalPlaces = vehicule ? vehicule.nbPlaces : 0;
+          const placesDisponibles = totalPlaces - placesOccupees;
+
+          // Récupérer le prix unitaire directement du trajet
+          const prixUnique = trajet.prixPlace || 0;
+
+
+          const dateDepart = new Date(trajet.dateDepart);
+          const formattedDate = dateDepart.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' });
+          const formattedTime = trajet.heureDepart || '00:00';
+
+          const row = document.createElement('tr');
+          row.className = 'hover-row';
+
+          row.innerHTML = `
+            <td class="py-3 px-4">${trajet.villeDepart} → ${trajet.villeArrivee}</td>
+            <td class="py-3 px-4">${formattedDate} à ${formattedTime}</td>
+            <td class="py-3 px-4">${vehicule ? vehicule.modele : 'Inconnu'}</td>
+            <td class="py-3 px-4 text-center font-bold">${totalPlaces}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700 font-semibold">${placesOccupees}</span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700 font-semibold">${placesDisponibles}</span>
+            </td>
+            <td class="py-3 px-4 text-center font-bold text-indigo-600">
+              ${parseFloat(prixUnique).toLocaleString('fr-MG')} Ar
+            </td>
+          `;
+          table.appendChild(row);
+        });
+      } catch (error) {
+        console.error('Erreur chargement stats places:', error);
+        document.getElementById('placeStatsTable').innerHTML = `
+          <tr>
+            <td colspan="7" class="py-4 text-center text-red-500">
+              <i class="fas fa-exclamation-triangle mr-2"></i>Erreur de chargement
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Charger les stats au chargement
+    window.onload = loadPlaceStats;
+  </script>
+</body>
+</html>

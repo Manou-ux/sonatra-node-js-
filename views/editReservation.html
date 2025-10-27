@@ -1,0 +1,27 @@
+<!-- Récupérer l'id depuis l'URL -->
+<script>
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+
+async function loadReservation() {
+  const res = await fetch(`/getReservation/${id}`);
+  const data = await res.json();
+  document.getElementById('nombrePlaces').value = data.nombrePlaces;
+  document.getElementById('prixTotal').value = data.prixTotal;
+}
+
+async function saveReservation() {
+  const nombrePlaces = document.getElementById('nombrePlaces').value;
+  const prixTotal = document.getElementById('prixTotal').value;
+  const res = await fetch(`/updateReservation/${id}`, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ nombrePlaces, prixTotal })
+  });
+  const result = await res.json();
+  if(result.success) alert("Réservation mise à jour !");
+  window.location.href = '/reservationListe.html';
+}
+
+window.onload = loadReservation;
+</script>

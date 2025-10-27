@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de bord Client - SONATRA+</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Formes décoratives d'arrière-plan */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .shape-1 {
+            width: 250px;
+            height: 250px;
+            top: -80px;
+            left: -80px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 50px;
+            right: 100px;
+            animation-delay: 1s;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 150px;
+            left: 100px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(to right, #00c9a7, #00a48a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .client-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            padding: 40px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: #ffeaa7;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Sections */
+        .menu-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.8s ease-in;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .menu-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .section-icon {
+            font-size: 2.2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-section h2 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        /* Boutons */
+        .menu-links {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .menu-link {
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .menu-link:hover::before {
+            left: 100%;
+        }
+
+        .menu-link:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(5px);
+        }
+
+        .menu-link i {
+            font-size: 1.2rem;
+            width: 25px;
+        }
+
+        /* Couleurs par section */
+        .menu-section.reservation::before {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+        }
+
+        .menu-section.reservation .section-icon {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+        }
+
+        .menu-section.meteo::before {
+            background: linear-gradient(to right, #00c9a7, #00a48a);
+        }
+
+        .menu-section.meteo .section-icon {
+            background: linear-gradient(to right, #00c9a7, #00a48a);
+        }
+
+        .menu-section.logout::before {
+            background: linear-gradient(to right, #ff6b6b, #ff8e8e);
+        }
+
+        .menu-section.logout .section-icon {
+            background: linear-gradient(to right, #ff6b6b, #ff8e8e);
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .dashboard-main {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .menu-container {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-section {
+                padding: 20px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Formes décoratives d'arrière-plan -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="client-info">
+            <div class="client-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <h2>Client</h2>
+                <div class="client-status">
+                    <span class="status-indicator"></span>
+                    <span>Connecté</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <!-- Vous pouvez ajouter des actions supplémentaires ici -->
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="welcome-section">
+            <h1>Tableau de Bord Client</h1>
+            <p class="welcome-subtitle">Gérez vos réservations et services SONATRA+</p>
+        </div>
+
+        <div class="menu-container">
+            <div class="menu-section reservation">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h2>Réservations</h2>
+                </div>
+                <div class="menu-links">
+                    <a href="/reserver" class="menu-link">
+                        <i class="fas fa-plus-circle"></i>
+                        Faire une réservation
+                    </a>
+                    <a href="/statPublic" class="menu-link">
+                        <i class="fas fa-clipboard-list"></i>
+                        Disponibilité
+                    </a>
+                </div>
+            </div>
+
+            <div class="menu-section meteo">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h2>Services</h2>
+                </div>
+                <div class="menu-links">
+                    <a href="/listTrajetsPublic" class="menu-link">
+                        <i class="fas fa-list"></i>
+                        Liste des trajets
+                    </a>
+                    <a href="/meteo" class="menu-link">
+                        <i class="fas fa-cloud-sun-rain"></i>
+                        Voir la météo
+                    </a>
+                </div>
+            </div>
+
+            <div class="menu-section logout">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <h2>Session</h2>
+                </div>
+                <div class="menu-links">
+                    <a href="http://localhost:3000/" class="menu-link">
+                        <i class="fas fa-power-off"></i>
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Animation d'entrée séquentielle pour les sections
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach((section, index) => {
+                section.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

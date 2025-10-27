@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Véhicule</title>
+    <link rel="stylesheet" href="/assets/css/edit.css">
+</head>
+<body>
+    <div class="form-wrapper">
+        <div class="page-title">
+            <h1>Modifier un véhicule</h1>
+            <p class="page-subtitle">Mettez à jour les informations du véhicule</p>
+        </div>
+
+        <form action="/updateVehicule" method="POST" class="form-container">
+            <input type="hidden" name="idVehicule" id="idVehicule">
+
+            <div class="form-group">
+                <label for="immatriculation">Immatriculation :</label>
+                <input type="text" id="immatriculation" name="immatriculation" required>
+            </div>
+
+            <div class="form-group">
+                <label for="marque">Marque :</label>
+                <input type="text" id="marque" name="marque">
+            </div>
+
+            <div class="form-group">
+                <label for="modele">Modèle :</label>
+                <input type="text" id="modele" name="modele">
+            </div>
+
+            <div class="form-group">
+                <label for="nbPlaces">Nombre de places :</label>
+                <input type="number" id="nbPlaces" name="nbPlaces" required>
+            </div>
+
+            <div class="form-group">
+                <label for="couleur">Couleur :</label>
+                <input type="text" id="couleur" name="couleur" placeholder="Couleur du véhicule">
+            </div>
+
+            <div class="form-group">
+                <label for="annee">Année :</label>
+                <input type="number" id="annee" name="annee" placeholder="Année de fabrication" min="1900" max="2030">
+            </div>
+
+            <button type="submit" class="submit-btn">Enregistrer</button>
+        </form>
+        <br>
+        <a href="/listVehicules" class="back-link">Annuler</a>
+    </div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+
+    fetch(`/getVehicule?id=${id}`)
+        .then(res => res.json())
+        .then(v => {
+            document.getElementById('idVehicule').value = v.idVehicule;
+            document.getElementById('immatriculation').value = v.immatriculation || '';
+            document.getElementById('marque').value = v.marque || '';
+            document.getElementById('modele').value = v.modele || '';
+            document.getElementById('nbPlaces').value = v.nbPlaces || '';
+            document.getElementById('couleur').value = v.couleur || '';
+            document.getElementById('annee').value = v.annee || '';
+        })
+        .catch(error => console.error('Erreur lors du chargement du véhicule:', error));
+</script>
+</body>
+</html>
